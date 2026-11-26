@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Challenge Spinner</title>
+
+<script>
+/* =====================================================================
+   ★★★  EVENT CONFIG  — EDIT THIS BLOCK TO REUSE FOR ANOTHER CLIENT  ★★★
+   Everything client-specific lives here. You should not need to touch
+   anything below this block.
+   ===================================================================== */
+const CONFIG = {
+  // ---- Client & event text ------------------------------------------
+  clientName:  "Brar Mortgages",
+  clientTagline: "Dominion Lending Centres Mortgage Force · Edmonton",
+  eventName:   "Partner Appreciation Christmas Party",
+  screenTitle: "Brar Mortgages – Christmas Party Randomizer Challenges 🎄",
+  endTitle:    "That's a wrap!",
+  endMessage:  "Merry Christmas from Brar Mortgages",
+
+  // ---- Logos (paths are relative to this index.html) -----------------
+  // Set ...Badge: true if the logo has no transparent background or has
+  // dark text — it will be placed on a clean white rounded badge.
+  clientLogo:       "assets/logos/brar-mortgages-logo.png",
+  clientLogoBadge:  false,          // Brar logo is already a round badge
+  creatorLogo:      "assets/logos/morus-ai-logo.png",
+  creatorLogoBadge: true,           // navy text → needs a white badge
+  creatorText:      "Created by Morus AI",
+
+  // ---- Colour palette (projector-friendly, high contrast) -------------
+  colors: {
+    red:       "#A3111F",   // deep Christmas red (ribbons, titles on cream)
+    redDark:   "#6B0A14",
+    green:     "#0E6B45",   // emerald (background glow)
+    greenDark: "#03241A",   // deep emerald (background)
+    gold:      "#F0C75E",   // bright gold for text on dark backgrounds
+    goldDeep:  "#B8862B",   // deeper gold for borders / text on cream
+    cream:     "#FFF9EC",   // challenge card background
+    ink:       "#1C1A17",   // body text on cream
+    alert:     "#FF3B3B",   // timer last-5-seconds colour
+  },
+
+  // ---- Spin & sound ---------------------------------------------------
+  spinSeconds: 4.4,      // 3–5 s. The drumroll is generated to match exactly.
+  masterVolume: 0.85,    // 0–1  (Up/Down arrows change this live)
+  musicVolume:  0.30,    // background music level (kept quieter than SFX)
+  sfxVolume:    1.00,    // sound-effects level
+
+  // Optional: replace any built-in (generated) sound with your own file.
+  // Leave "" to use the built-in sound. Example: reveal: "assets/sounds/my-tada.mp3"
+  soundFiles: {
+    music:      "",   // looping background music (start screen)
+    whoosh:     "",   // spin starts
+    drumroll:   "",   // builds during spin (should last spinSeconds)
+    tick:       "",   // one wheel click (played every time the reel passes an item)
+    reveal:     "",   // ta-da fanfare + cymbal + sparkle
+    timerStart: "",   // "ready – go" bell (T)
+    clockTick:  "",   // one clock tick (last 5 seconds, gets faster)
+    buzzer:     "",   // time's up
+    respin:     "",   // R — rewind "woop"
+    endScreen:  "",   // finale fanfare + sleigh bells + applause
+    reset:      "",   // full reset jingle
+  },
+
+  // ---- Challenges -----------------------------------------------------
+  // number = position in this list. timer = seconds (omit for no timer).
+  challenges: [
+    { icon: "📰", title: "Breaking News",           description: "Announce live breaking news that Santa has resigned and you are the new Santa." },
+    { icon: "🎬", title: "Movie Dialogue",          description: "Deliver a famous Bollywood dialogue with a completely different emotion." },
+    { icon: "🗽", title: "Human Statue",            description: "Choose two people and arrange them into a funny Christmas statue." },
+    { icon: "🎩", title: "Secret Talent",           description: "Reveal a hidden talent in 30 seconds.", timer: 30 },
+    { icon: "✊", title: "Rock Paper Scissors",     description: "Challenge someone in the audience. The loser does a funny dance." },
+    { icon: "📣", title: "Christmas Advertisement", description: "Pick a random person and create a commercial selling their personality." },
+    { icon: "🔨", title: "Auctioneer",              description: "Sell an ordinary water bottle like it's worth $1 million." },
+    { icon: "🍒", title: "Red Challenge",           description: "Name 7 things that are red without looking around.", timer: 15 },
+    { icon: "💃", title: "Colour Match Dance",      description: "Find someone wearing the same colour as you and perform a dance together." },
+    { icon: "🍿", title: "Guess the Movie",         description: "Name 5 movies using only emojis and let the audience guess." },
+    { icon: "🏛️", title: "Prime Minister",          description: "Promise three ridiculous things if you become the next Prime Minister." },
+    { icon: "🏡", title: "Mortgage Challenge",      description: "Explain what a mortgage is in 10 seconds without using the word “mortgage”.", timer: 10 },
+  ],
+};
+/* ======================= END OF EVENT CONFIG ======================= */
+</script>
+
+<style>
+@font-face { font-family: "Playfair Display"; font-weight: 700; src: url(assets/fonts/playfair-display-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-weight: 800; src: url(assets/fonts/playfair-display-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-weight: 900; src: url(assets/fonts/playfair-display-latin-900-normal.woff2) format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-weight: 700; font-style: italic; src: url(assets/fonts/playfair-display-latin-700-italic.woff2) format("woff2"); }
+/* Bundled colour emoji (Noto Color Emoji, OFL) so icons look identical on every laptop */
+@font-face { font-family: "Spinner Emoji"; src: url(assets/fonts/NotoColorEmoji.ttf) format("truetype"); font-display: block;
+  unicode-range: U+00A9, U+00AE, U+200D, U+203C-3299, U+FE0F, U+1F000-1FAFF, U+E0020-E007F; }
+@font-face { font-family: "Montserrat"; font-weight: 500; src: url(assets/fonts/montserrat-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 600; src: url(assets/fonts/montserrat-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 700; src: url(assets/fonts/montserrat-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 800; src: url(assets/fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+
+:root {
+  --red:#A3111F; --red-dark:#6B0A14; --green:#0E6B45; --green-dark:#03241A;
+  --gold:#F0C75E; --gold-deep:#B8862B; --cream:#FFF9EC; --ink:#1C1A17; --alert:#FF3B3B;
+  --display: "Playfair Display", Georgia, "Spinner Emoji", serif;
+  --sans: "Montserrat", "Segoe UI", Arial, "Spinner Emoji", sans-serif;
+  --emoji: "Spinner Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body {
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 38%, color-mix(in srgb, var(--green) 85%, transparent) 0%, transparent 100%),
+    radial-gradient(ellipse 45% 40% at 0% 100%, color-mix(in srgb, var(--red) 45%, transparent) 0%, transparent 100%),
+    radial-gradient(ellipse 45% 40% at 100% 100%, color-mix(in srgb, var(--red) 45%, transparent) 0%, transparent 100%),
+    var(--green-dark);
+  color: #fff; font-family: var(--sans); user-select: none;
+}
+body.cursor-hidden, body.cursor-hidden * { cursor: none !important; }
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+/* ---------- 1920×1080 stage, scaled to fit any screen ---------- */
+#stage { position: fixed; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 50% 50%; z-index: 1; }
+#stage::before { content: ""; position: absolute; inset: 20px; border: 3px solid color-mix(in srgb, var(--gold) 55%, transparent); border-radius: 26px; pointer-events: none; }
+#stage::after  { content: ""; position: absolute; inset: 30px; border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); border-radius: 20px; pointer-events: none; }
+#fx { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 40; }
+
+.screen { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s; }
+.screen.active { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+
+.logo-badge { background: #fff; border-radius: 22px; padding: 14px 22px; box-shadow: 0 8px 30px rgba(0,0,0,.35); display: inline-flex; align-items: center; justify-content: center; }
+.logo-round { border-radius: 50%; box-shadow: 0 0 0 6px var(--gold), 0 0 0 9px rgba(0,0,0,.25), 0 14px 50px rgba(0,0,0,.55); background: #fff; }
+
+/* ---------- compact header (spin / reveal) ---------- */
+#header { position: absolute; left: 0; right: 0; top: 46px; height: 140px; display: flex; align-items: center; padding: 0 150px 0 70px; gap: 36px; z-index: 5; opacity: 0; transition: opacity .4s; }
+body.screen-spin #header, body.screen-reveal #header { opacity: 1; }
+#header .logo-wrap { flex: none; }
+#header img.client-logo { height: 136px; width: auto; display: block; }
+#header .logo-badge img { height: 108px; }
+#headerTitle { flex: 1; font-family: var(--display); font-weight: 800; font-size: 54px; line-height: 1.1; white-space: nowrap; overflow: hidden; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.35); text-align: center; }
+#headerTitle .accent { color: var(--gold); }
+
+/* ---------- unlock ---------- */
+#unlock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; text-align: center; }
+#unlock img.client-logo { width: 360px; height: 360px; }
+#unlock h1 { font-family: var(--display); font-weight: 800; font-size: 64px; max-width: 1500px; line-height: 1.15; }
+#unlock h1 .accent { color: var(--gold); }
+#unlock .press { font-size: 56px; font-weight: 800; color: var(--gold); letter-spacing: 1px; animation: pulse 1.6s ease-in-out infinite; }
+#unlock .sub { font-size: 28px; font-weight: 600; color: rgba(255,255,255,.8); }
+
+/* ---------- start ---------- */
+#start { display: flex; flex-direction: column; align-items: center; padding-top: 70px; text-align: center; }
+#start img.client-logo { width: 330px; height: 330px; }
+#start .logo-badge img { height: 260px; }
+#startTitle { margin-top: 44px; font-family: var(--display); font-weight: 800; font-size: 74px; line-height: 1.12; max-width: 1640px; text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+#startTitle .accent { color: var(--gold); }
+#startEvent { margin-top: 18px; font-size: 40px; font-weight: 700; color: var(--gold); letter-spacing: 3px; text-transform: uppercase; }
+#startPrompt { margin-top: 46px; display: inline-flex; align-items: center; gap: 22px; padding: 22px 64px; border-radius: 999px; background: linear-gradient(180deg, #c0182a, var(--red-dark)); border: 5px solid var(--gold); font-size: 54px; font-weight: 800; color: #fff; box-shadow: 0 0 0 6px rgba(0,0,0,.25), 0 16px 40px rgba(0,0,0,.5); animation: glow 2.2s ease-in-out infinite; }
+#startPrompt kbd { font-family: var(--sans); font-weight: 800; background: var(--gold); color: var(--red-dark); padding: 2px 26px; border-radius: 14px; box-shadow: 0 5px 0 var(--gold-deep); }
+
+/* ---------- spin (reel) ---------- */
+#spin { display: flex; align-items: center; justify-content: center; }
+.reel-outer { position: relative; margin-top: 30px; width: 1500px; height: 680px; border-radius: 48px; background: linear-gradient(180deg, var(--red), var(--red-dark)); border: 6px solid var(--gold); box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 0 0 4px rgba(0,0,0,.2); }
+.bulb { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 10px 3px rgba(255,220,120,.9); transform: translate(-50%,-50%); }
+.bulb.b { animation: bulbB .5s steps(1) infinite; }
+.bulb.a { animation: bulbA .5s steps(1) infinite; }
+body.spinning .bulb { animation-duration: .12s; }
+@keyframes bulbA { 0% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes bulbB { 0% { opacity: .25; } 50% { opacity: 1; } }
+.reel-window { position: absolute; left: 60px; right: 60px; top: 40px; height: 600px; overflow: hidden; border-radius: 26px; background: var(--cream); border: 5px solid var(--gold-deep); }
+#reelStrip { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.reel-item { height: 200px; display: flex; align-items: center; justify-content: center; gap: 36px; padding: 0 40px; }
+.reel-item .num { font-size: 46px; font-weight: 800; color: var(--gold-deep); min-width: 96px; text-align: right; }
+.reel-item .ico { font-family: var(--emoji); font-size: 112px; line-height: 1; width: 140px; text-align: center; }
+.reel-item .ttl { font-family: var(--display); font-weight: 900; font-size: 86px; color: var(--red-dark); white-space: nowrap; max-width: 960px; overflow: hidden; }
+.reel-fade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(40,10,10,.55) 0%, rgba(255,249,236,0) 30%, rgba(255,249,236,0) 70%, rgba(40,10,10,.55) 100%); }
+.reel-center { position: absolute; left: 0; right: 0; top: 200px; height: 200px; pointer-events: none; border-top: 5px solid var(--gold-deep); border-bottom: 5px solid var(--gold-deep); background: rgba(240,199,94,.12); }
+.reel-center.flash { animation: centerFlash .6s ease-out; }
+@keyframes centerFlash { 0% { background: rgba(255,230,140,.95); } 100% { background: rgba(240,199,94,.12); } }
+.pointer { position: absolute; top: 50%; width: 0; height: 0; border-top: 46px solid transparent; border-bottom: 46px solid transparent; transform: translateY(-50%); filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+.pointer.left { left: -30px; border-left: 70px solid var(--gold); }
+.pointer.right { right: -30px; border-right: 70px solid var(--gold); }
+
+/* ---------- reveal ---------- */
+#reveal { display: flex; align-items: center; justify-content: center; gap: 60px; position: absolute; top: 238px; bottom: 200px; }
+#card { position: relative; width: 1500px; height: 640px; border-radius: 40px; background: var(--cream); border: 7px solid var(--gold); box-shadow: 0 0 0 7px var(--red-dark), 0 30px 90px rgba(0,0,0,.6); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 50px 80px 30px; }
+#card.with-timer { width: 1160px; }
+#card.pop { animation: pop .75s cubic-bezier(.2,1.4,.4,1) both; }
+#card.out { animation: cardOut .35s ease-in both; }
+@keyframes pop { 0% { transform: scale(.35) rotate(-4deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes cardOut { to { transform: scale(.6) translateY(80px); opacity: 0; } }
+#cardRibbon { position: absolute; top: -40px; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, #c0182a, var(--red-dark)); color: var(--gold); border: 4px solid var(--gold); border-radius: 999px; padding: 10px 50px; font-size: 40px; font-weight: 800; letter-spacing: 6px; white-space: nowrap; box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+#cardIcon { font-family: var(--emoji); font-size: 128px; line-height: 1.1; }
+#cardTitle { margin-top: 10px; font-family: var(--display); font-weight: 900; font-size: 88px; line-height: 1.05; color: var(--red); }
+#cardDivider { margin: 14px 0 12px; color: var(--gold-deep); font-size: 34px; letter-spacing: 18px; }
+#cardDesc { font-weight: 700; font-size: 54px; line-height: 1.25; color: var(--ink); max-width: 100%; }
+
+#timerPanel { width: 420px; display: none; flex-direction: column; align-items: center; gap: 22px; }
+#card.with-timer ~ #timerPanel { display: flex; }
+.ring { position: relative; width: 380px; height: 380px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ring .track { fill: rgba(0,0,0,.35); stroke: rgba(255,255,255,.15); stroke-width: 16; }
+.ring .prog { fill: none; stroke: var(--gold); stroke-width: 16; stroke-linecap: round; transition: stroke .3s; filter: drop-shadow(0 0 10px rgba(240,199,94,.7)); }
+.ring .num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 160px; font-weight: 800; padding-bottom: 34px; color: #fff; text-shadow: 0 5px 0 rgba(0,0,0,.4); font-variant-numeric: tabular-nums; }
+.ring .unit { position: absolute; left: 0; right: 0; bottom: 78px; text-align: center; font-size: 28px; font-weight: 700; letter-spacing: 4px; color: rgba(255,255,255,.75); }
+#timerPanel.danger .prog { stroke: var(--alert); filter: drop-shadow(0 0 14px rgba(255,60,60,.9)); }
+#timerPanel.danger .num { color: var(--alert); animation: beat 1s ease-in-out infinite; }
+#timerPanel.done .ring { animation: shake .5s ease-in-out; }
+#timerLabel { font-size: 40px; font-weight: 800; color: var(--gold); text-align: center; min-height: 52px; }
+#timerLabel kbd { font-family: var(--sans); background: var(--gold); color: var(--red-dark); padding: 0 18px; border-radius: 10px; box-shadow: 0 4px 0 var(--gold-deep); }
+#timerPanel.done #timerLabel { color: #fff; background: var(--alert); padding: 6px 28px; border-radius: 14px; animation: pulse .6s ease-in-out 3; }
+@keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.12); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-16px); } 40% { transform: translateX(14px); } 60% { transform: translateX(-10px); } 80% { transform: translateX(6px); } }
+
+/* ---------- end ---------- */
+#end { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 40px; }
+#end img.client-logo { width: 330px; height: 330px; }
+#endTitle { margin-top: 36px; font-family: var(--display); font-weight: 900; font-size: 150px; line-height: 1; color: var(--gold); text-shadow: 0 6px 0 rgba(0,0,0,.4); }
+#endMsg { margin-top: 26px; font-family: var(--display); font-weight: 800; font-size: 70px; color: #fff; }
+#endCreator { margin-top: 50px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#endCreator .cap { font-size: 26px; font-weight: 700; color: rgba(255,255,255,.85); letter-spacing: 2px; }
+#endCreator img { height: 76px; }
+body.screen-end #end.active img.client-logo { animation: pop .9s cubic-bezier(.2,1.4,.4,1) both; }
+body.screen-end #end.active #endTitle { animation: pop .9s .2s cubic-bezier(.2,1.4,.4,1) both; }
+
+/* ---------- tracker ---------- */
+#tracker { position: absolute; left: 0; right: 0; bottom: 74px; display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 6; transition: opacity .4s; }
+body.screen-unlock #tracker, body.screen-end #tracker { opacity: 0; }
+#trackerIcons { display: flex; gap: 14px; }
+.chip { position: relative; width: 62px; height: 62px; border-radius: 50%; background: var(--cream); border: 3px solid var(--gold); display: flex; align-items: center; justify-content: center; font-family: var(--emoji); font-size: 34px; transition: all .4s; }
+.chip.used { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.25); }
+.chip.used span { filter: grayscale(1); opacity: .35; }
+.chip.used::after { content: "✓"; position: absolute; right: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; font: 800 17px/26px var(--sans); text-align: center; border: 2px solid var(--gold); }
+.chip.current { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold), 0 0 24px 6px rgba(240,199,94,.8); }
+.chip.current span { opacity: .8; filter: none; }
+#trackerText { font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+#trackerText b { color: var(--gold); }
+
+/* ---------- corners / overlays ---------- */
+#creator { position: absolute; right: 52px; bottom: 48px; z-index: 7; display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 8px 16px; box-shadow: 0 6px 20px rgba(0,0,0,.35); transition: opacity .4s; }
+#creator .cap { font-size: 16px; font-weight: 700; color: #333; white-space: nowrap; }
+#creator img { height: 34px; display: block; }
+body.screen-end #creator { opacity: 0; }
+#speaker { position: absolute; right: 52px; top: 52px; width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,.35); border: 2px solid color-mix(in srgb, var(--gold) 60%, transparent); display: flex; align-items: center; justify-content: center; z-index: 8; }
+#speaker svg { width: 36px; height: 36px; }
+#speaker .waves { stroke: var(--gold); }
+#speaker .slash { stroke: var(--alert); display: none; }
+#speaker.muted .waves { display: none; }
+#speaker.muted .slash { display: inline; }
+#speaker.muted { border-color: var(--alert); }
+
+#hints { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 9; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 6px 22px; font-size: 18px; font-weight: 600; color: rgba(255,255,255,.88); white-space: nowrap; opacity: 0; transition: opacity .6s; }
+#hints.show { opacity: 1; }
+#hints kbd { font-family: var(--sans); font-weight: 800; color: var(--gold); }
+#hints .sep { color: rgba(255,255,255,.35); margin: 0 8px; }
+
+#volume { position: absolute; left: 50%; top: 60px; transform: translate(-50%, -20px); z-index: 30; background: rgba(0,0,0,.78); border: 2px solid var(--gold); border-radius: 22px; padding: 18px 34px; display: flex; align-items: center; gap: 22px; font-size: 32px; font-weight: 800; opacity: 0; transition: opacity .25s, transform .25s; }
+#volume.show { opacity: 1; transform: translate(-50%, 0); }
+#volBar { display: flex; gap: 6px; }
+#volBar i { width: 18px; height: 34px; border-radius: 4px; background: rgba(255,255,255,.18); }
+#volBar i.on { background: var(--gold); }
+
+#toast { position: absolute; left: 50%; top: 210px; transform: translateX(-50%); z-index: 30; background: rgba(0,0,0,.8); border: 2px solid var(--gold); border-radius: 18px; padding: 16px 36px; font-size: 32px; font-weight: 700; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+#toast.show { opacity: 1; }
+
+#confirm { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6); opacity: 0; visibility: hidden; transition: opacity .25s; }
+#confirm.show { opacity: 1; visibility: visible; }
+#confirm .box { background: var(--cream); color: var(--ink); border: 7px solid var(--gold); box-shadow: 0 0 0 7px var(--red-dark), 0 30px 80px rgba(0,0,0,.6); border-radius: 36px; padding: 56px 90px; text-align: center; }
+#confirm h2 { font-family: var(--display); font-weight: 900; font-size: 80px; color: var(--red); }
+#confirm p { font-size: 36px; font-weight: 600; margin-top: 18px; }
+#confirm .keys { margin-top: 34px; font-size: 32px; font-weight: 700; }
+#confirm kbd { font-family: var(--sans); background: var(--red); color: #fff; padding: 2px 16px; border-radius: 10px; }
+
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .75; transform: scale(.97); } }
+@keyframes glow { 0%,100% { box-shadow: 0 0 0 6px rgba(0,0,0,.25), 0 16px 40px rgba(0,0,0,.5), 0 0 0 0 rgba(240,199,94,.0); } 50% { box-shadow: 0 0 0 6px rgba(0,0,0,.25), 0 16px 40px rgba(0,0,0,.5), 0 0 50px 12px rgba(240,199,94,.55); } }
+</style>
+</head>
+<body class="screen-unlock">
+<canvas id="snow"></canvas>
+
+<div id="stage">
+  <!-- Compact header shown during spin & reveal -->
+  <header id="header"><div class="logo-wrap" data-logo="client"></div><div id="headerTitle"></div></header>
+
+  <section class="screen active" id="unlock">
+    <div data-logo="client"></div>
+    <h1 id="unlockTitle"></h1>
+    <div class="press">Press any key to begin</div>
+    <div class="sub">(this switches on the sound)</div>
+  </section>
+
+  <section class="screen" id="start">
+    <div data-logo="client"></div>
+    <div id="startTitle"></div>
+    <div id="startEvent"></div>
+    <div id="startPrompt"></div>
+  </section>
+
+  <section class="screen" id="spin">
+    <div class="reel-outer" id="reelOuter">
+      <div class="reel-window">
+        <div id="reelStrip"></div>
+        <div class="reel-center" id="reelCenter"></div>
+        <div class="reel-fade"></div>
+      </div>
+      <div class="pointer left"></div><div class="pointer right"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="reveal">
+    <div id="card">
+      <div id="cardRibbon"></div>
+      <div id="cardIcon"></div>
+      <div id="cardTitle"></div>
+      <div id="cardDivider">✦ ✦ ✦</div>
+      <div id="cardDesc"></div>
+    </div>
+    <div id="timerPanel">
+      <div class="ring">
+        <svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="88"/><circle class="prog" id="ringProg" cx="100" cy="100" r="88"/></svg>
+        <div class="num" id="timerNum">30</div>
+        <div class="unit">SECONDS</div>
+      </div>
+      <div id="timerLabel"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="end">
+    <div data-logo="client"></div>
+    <div id="endTitle"></div>
+    <div id="endMsg"></div>
+    <div id="endCreator"><div class="cap"></div><div class="logo-badge"><img alt=""></div></div>
+  </section>
+
+  <div id="tracker"><div id="trackerIcons"></div><div id="trackerText"></div></div>
+  <div id="creator"><span class="cap"></span><img alt=""></div>
+  <div id="speaker" title="Sound (M)">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff" stroke="#fff"/>
+      <path class="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+      <path class="slash" d="M16 9l6 6M22 9l-6 6"/>
+    </svg>
+  </div>
+  <div id="hints"></div>
+  <div id="volume"><span id="volIcon">🔊</span><span>Volume</span><div id="volBar"></div><span id="volPct">80%</span></div>
+  <div id="toast"></div>
+  <div id="confirm"><div class="box">
+    <h2>Reset the game?</h2>
+    <p id="confirmText">All challenges will go back into the pool.</p>
+    <div class="keys">Press <kbd>Shift + 0</kbd> again or <kbd>Enter</kbd> to confirm &nbsp;·&nbsp; any other key to cancel</div>
+  </div></div>
+  <canvas id="fx" width="1920" height="1080"></canvas>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   SOUND ENGINE — every sound is generated live with the Web Audio API
+   (works offline, no files needed, perfectly synced to the animation).
+   Any sound can be replaced with a file via CONFIG.soundFiles.
+   ===================================================================== */
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const rand = (a, b) => a + Math.random() * (b - a);
+
+class AudioEngine {
+  constructor(ctx, cfg) {
+    this.ctx = ctx; this.cfg = cfg; this.sr = ctx.sampleRate;
+    const c = ctx;
+    this.masterVol = cfg.masterVolume; this.muted = false;
+    this.master = c.createGain();
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 3.5; comp.attack.value = 0.004; comp.release.value = 0.22;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08;
+    this.master.connect(comp); comp.connect(lim); lim.connect(c.destination);
+
+    this.sfxBus = c.createGain(); this.sfxBus.gain.value = cfg.sfxVolume; this.sfxBus.connect(this.master);
+    this.musicBus = c.createGain(); this.musicBus.gain.value = cfg.musicVolume;
+    this.musicFade = c.createGain(); this.musicFade.gain.value = 0;
+    this.musicBus.connect(this.musicFade); this.musicFade.connect(this.master);
+
+    const ir = this.makeIR(2.6);
+    this.sfxVerb = c.createGain(); const cv1 = c.createConvolver(); cv1.buffer = ir; this.sfxVerb.connect(cv1); cv1.connect(this.sfxBus);
+    this.musicVerb = c.createGain(); const cv2 = c.createConvolver(); cv2.buffer = ir; this.musicVerb.connect(cv2); cv2.connect(this.musicBus);
+
+    this.buildBuffers();
+    this.files = {}; this.musicEl = null;
+    for (const [k, path] of Object.entries(cfg.soundFiles || {})) {
+      if (path && typeof Audio !== "undefined") { const a = new Audio(path); a.preload = "auto"; this.files[k] = a; }
+    }
+    this.applyMaster();
+    this.musicOn = false; this.musicTimer = null;
+    this.buildMusic();
+  }
+
+  /* ---------- volume / mute ---------- */
+  applyMaster() {
+    const v = this.muted ? 0 : this.masterVol;
+    this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.03);
+    if (this.musicEl) this.musicEl.volume = Math.min(1, v * this.cfg.musicVolume * this.musicElFade);
+  }
+  setVolume(v) { this.masterVol = Math.max(0, Math.min(1, v)); this.applyMaster(); }
+  setMuted(m) { this.muted = m; this.applyMaster(); }
+
+  /* ---------- generated sample buffers ---------- */
+  buf(seconds, channels, fill) {
+    const len = Math.max(1, Math.floor(this.sr * seconds));
+    const b = this.ctx.createBuffer(channels, len, this.sr);
+    for (let ch = 0; ch < channels; ch++) fill(b.getChannelData(ch), ch, this.sr);
+    return b;
+  }
+  normalize(b, peak) {
+    let m = 0;
+    for (let ch = 0; ch < b.numberOfChannels; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); }
+    if (m > 0) for (let ch = 0; ch < b.numberOfChannels; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] *= peak / m; }
+    return b;
+  }
+  makeIR(dur) {
+    return this.buf(dur, 2, (d, ch, sr) => {
+      let lp = 0; const n = d.length;
+      for (let i = 0; i < n; i++) {
+        const t = i / n, coef = 0.65 - 0.5 * t;
+        lp += coef * ((Math.random() * 2 - 1) - lp);
+        d[i] = lp * Math.pow(1 - t, 2.6) * (i < sr * 0.008 ? i / (sr * 0.008) : 1) * 0.6;
+      }
+    });
+  }
+  buildBuffers() {
+    const TAU = Math.PI * 2;
+    this.noise = this.buf(2, 1, d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; });
+    // snare hit (for the drumroll)
+    this.snare = this.normalize(this.buf(0.3, 1, (d, ch, sr) => {
+      let lp = 0;
+      for (let i = 0; i < d.length; i++) {
+        const t = i / sr, n = Math.random() * 2 - 1; lp += 0.25 * (n - lp);
+        d[i] = (n - lp) * Math.exp(-t / 0.055) * 0.9 + Math.sin(TAU * 185 * t) * Math.exp(-t / 0.03) * 0.55 + Math.sin(TAU * 330 * t) * Math.exp(-t / 0.018) * 0.3;
+      }
+    }), 0.9);
+    // wheel tick: woody "clack"
+    this.click = this.normalize(this.buf(0.07, 1, (d, ch, sr) => {
+      for (let i = 0; i < d.length; i++) {
+        const t = i / sr;
+        d[i] = (Math.random() * 2 - 1) * Math.exp(-t / 0.0025) * 0.7 + Math.sin(TAU * 2200 * t) * Math.exp(-t / 0.010) * 0.6
+             + Math.sin(TAU * 3700 * t) * Math.exp(-t / 0.005) * 0.3 + Math.sin(TAU * 820 * t) * Math.exp(-t / 0.02) * 0.4;
+      }
+    }), 0.95);
+    // clock tick / tock (woodblock)
+    this.wood = [1250, 930].map(f => this.normalize(this.buf(0.14, 1, (d, ch, sr) => {
+      for (let i = 0; i < d.length; i++) {
+        const t = i / sr;
+        d[i] = Math.sin(TAU * f * t) * Math.exp(-t / 0.03) + 0.45 * Math.sin(TAU * 2.7 * f * t) * Math.exp(-t / 0.012) + (Math.random() * 2 - 1) * Math.exp(-t / 0.002) * 0.4;
+      }
+    }), 0.95));
+    // crash cymbal (stereo)
+    const parts = Array.from({ length: 26 }, () => [rand(3000, 11500), rand(0, TAU), rand(0.4, 1)]);
+    this.crash = this.normalize(this.buf(3.2, 2, (d, ch, sr) => {
+      let lp = 0;
+      for (let i = 0; i < d.length; i++) {
+        const t = i / sr, n = Math.random() * 2 - 1; lp += 0.45 * (n - lp);
+        let metal = 0; for (const [f, ph, a] of parts) metal += Math.sin(TAU * f * t * (ch ? 1.003 : 1) + ph) * a;
+        const env = (t < 0.003 ? t / 0.003 : 1) * (0.6 * Math.exp(-t / 0.32) + 0.4 * Math.exp(-t / 1.3));
+        d[i] = env * ((n - lp) * 0.75 + metal / 26 * 0.9);
+      }
+    }), 0.9);
+    // sleigh-bell shakes (several variants)
+    this.sleighs = Array.from({ length: 6 }, () => {
+      const jingles = Array.from({ length: 12 }, () => ({ at: rand(0, 0.075), amp: rand(0.3, 1), dec: rand(0.03, 0.12), fs: [rand(2800, 9000), rand(2800, 9000), rand(4000, 11000)] }));
+      return this.normalize(this.buf(0.45, 1, (d, ch, sr) => {
+        for (const j of jingles) {
+          const s0 = Math.floor(j.at * sr);
+          for (let i = s0; i < d.length; i++) {
+            const t = (i - s0) / sr; const e = Math.exp(-t / j.dec) * j.amp; if (e < 0.001) break;
+            d[i] += e * (Math.sin(TAU * j.fs[0] * t) + 0.7 * Math.sin(TAU * j.fs[1] * t) + 0.5 * Math.sin(TAU * j.fs[2] * t)) + (Math.random() * 2 - 1) * Math.exp(-t / 0.004) * 0.5 * j.amp;
+          }
+        }
+      }), 0.9);
+    });
+    // applause (stereo crowd)
+    this.applause = this.normalize(this.buf(5.6, 2, (d, ch, sr) => {
+      const env = t => t < 0.45 ? t / 0.45 : t < 3.2 ? 1 : Math.max(0, Math.pow((5.6 - t) / 2.4, 1.6));
+      // claps are generated per channel with independent randomness (natural wide stereo)
+      const clapLen = Math.floor(sr * 0.035);
+      for (let k = 0; k < 700; k++) {
+        let t; do { t = Math.random() * 5.6; } while (Math.random() > env(t));
+        const s0 = Math.floor(t * sr), amp = rand(0.3, 1), bright = rand(0.25, 0.7);
+        let lp = 0, lp2 = 0;
+        for (let j = 0; j < clapLen && s0 + j < d.length; j++) {
+          const n = Math.random() * 2 - 1; lp += bright * (n - lp); lp2 += 0.06 * (lp - lp2);
+          d[s0 + j] += (lp - lp2) * Math.exp(-j / (sr * 0.007)) * amp;
+        }
+      }
+      let lp = 0;
+      for (let i = 0; i < d.length; i++) { lp += 0.08 * ((Math.random() * 2 - 1) - lp); d[i] += lp * env(i / sr) * 0.5; }
+    }), 0.85);
+  }
+
+  /* ---------- building blocks ---------- */
+  out(bus = "sfx", verb = 0.15, gain = 1) {
+    const c = this.ctx, g = c.createGain(); g.gain.value = gain;
+    g.connect(bus === "music" ? this.musicBus : this.sfxBus);
+    if (verb > 0) { const s = c.createGain(); s.gain.value = verb; g.connect(s); s.connect(bus === "music" ? this.musicVerb : this.sfxVerb); }
+    return g;
+  }
+  play(buffer, t, dest, gain = 1, rate = 1) {
+    const s = this.ctx.createBufferSource(); s.buffer = buffer; s.playbackRate.value = rate;
+    const g = this.ctx.createGain(); g.gain.value = gain; s.connect(g); g.connect(dest); s.start(t);
+    return s;
+  }
+  bell(f, t, vel, decay, dest) {
+    const c = this.ctx;
+    const parts = [[1, 1, 1], [2, 0.32, 0.55], [2.76, 0.22, 0.4], [5.4, 0.1, 0.22], [8.93, 0.05, 0.12]];
+    for (const [r, a, dk] of parts) {
+      if (f * r > 15000) continue;
+      const o = c.createOscillator(); o.frequency.value = f * r;
+      const e = c.createGain(); const end = t + decay * dk;
+      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(vel * a, t + 0.003); e.gain.exponentialRampToValueAtTime(0.0001, end);
+      o.connect(e); e.connect(dest); o.start(t); o.stop(end + 0.05);
+    }
+  }
+  brass(f, t, dur, vel, dest) {
+    const c = this.ctx;
+    const filt = c.createBiquadFilter(); filt.type = "lowpass"; filt.Q.value = 1.5;
+    filt.frequency.setValueAtTime(f * 1.5, t);
+    filt.frequency.exponentialRampToValueAtTime(Math.min(f * 8, 7000), t + 0.05);
+    filt.frequency.exponentialRampToValueAtTime(Math.min(f * 4, 4200), t + 0.3);
+    const amp = c.createGain();
+    amp.gain.setValueAtTime(0, t); amp.gain.linearRampToValueAtTime(vel, t + 0.025);
+    amp.gain.linearRampToValueAtTime(vel * 0.72, t + 0.2); amp.gain.setValueAtTime(vel * 0.72, t + Math.max(0.2, dur));
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.2, dur) + 0.22);
+    filt.connect(amp); amp.connect(dest);
+    const lfo = c.createOscillator(); lfo.frequency.value = 5.6; const lg = c.createGain(); lg.gain.value = f * 0.004; lfo.connect(lg);
+    const stopAt = t + Math.max(0.2, dur) + 0.3;
+    for (const [type, det, a] of [["sawtooth", -9, 0.5], ["sawtooth", 0, 0.5], ["sawtooth", 8, 0.5], ["square", -1200, 0.22]]) {
+      const o = c.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = det;
+      lg.connect(o.frequency);
+      const g = c.createGain(); g.gain.value = a; o.connect(g); g.connect(filt); o.start(t); o.stop(stopAt);
+    }
+    lfo.start(t); lfo.stop(stopAt);
+  }
+  boom(t, vel, dest) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(44, t + 0.4);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + 1.2);
+    const n = c.createBufferSource(); n.buffer = this.noise; const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 500;
+    const ng = c.createGain(); ng.gain.setValueAtTime(vel * 0.6, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    n.connect(f); f.connect(ng); ng.connect(dest); n.start(t, rand(0, 1.5)); n.stop(t + 0.15);
+  }
+  pluck(f, t, vel, dest) {
+    const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain();
+    o.type = "triangle"; o.frequency.value = f; o2.type = "sine"; o2.frequency.value = f / 2;
+    lp.type = "lowpass"; lp.frequency.setValueAtTime(1400, t); lp.frequency.exponentialRampToValueAtTime(300, t + 0.4);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(dest); o.start(t); o2.start(t); o.stop(t + 1); o2.stop(t + 1);
+  }
+  pad(freqs, t, dur, vel, dest) {
+    const c = this.ctx, lp = c.createBiquadFilter(), g = c.createGain();
+    lp.type = "lowpass"; lp.frequency.value = 1300;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.5); g.gain.setValueAtTime(vel, t + dur - 0.2); g.gain.linearRampToValueAtTime(0, t + dur + 0.5);
+    lp.connect(g); g.connect(dest);
+    for (const f of freqs) for (const det of [-7, 7]) {
+      const o = c.createOscillator(); o.type = "triangle"; o.frequency.value = f; o.detune.value = det; o.connect(lp); o.start(t); o.stop(t + dur + 0.6);
+    }
+  }
+  sleigh(t, vel, dest) {
+    this.play(this.sleighs[Math.floor(Math.random() * this.sleighs.length)], t, dest, vel, rand(0.95, 1.07));
+  }
+  noiseSweep(t, dur, f0, f1, f2, peak, dest, pan0 = 0, pan1 = 0) {
+    const c = this.ctx, n = c.createBufferSource(); n.buffer = this.noise; n.loop = true;
+    const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.1;
+    bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.5); bp.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = c.createGain(); g.gain.setValueAtTime(peak * 0.08, t); g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let last = g;
+    if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.setValueAtTime(pan0, t); p.pan.linearRampToValueAtTime(pan1, t + dur); g.connect(p); last = p; }
+    n.connect(bp); bp.connect(g); last.connect(dest); n.start(t, rand(0, 1)); n.stop(t + dur + 0.05);
+  }
+
+  /* ---------- file overrides ---------- */
+  hasFile(name) { return !!this.files[name]; }
+  playFileAt(name, t) {
+    const el = this.files[name]; if (!el) return false;
+    const delay = Math.max(0, (t - this.ctx.currentTime) * 1000);
+    setTimeout(() => {
+      const a = el.cloneNode(); a.volume = this.muted ? 0 : Math.min(1, this.masterVol * this.cfg.sfxVolume);
+      a.play().catch(() => {});
+    }, delay);
+    return true;
+  }
+
+  /* =========================== SOUND EFFECTS =========================== */
+  whoosh(t) {
+    if (this.playFileAt("whoosh", t)) return;
+    const d = this.out("sfx", 0.25);
+    this.noiseSweep(t, 0.85, 260, 3200, 700, 0.9, d, -0.8, 0.8);
+    this.noiseSweep(t + 0.05, 0.6, 600, 6000, 1500, 0.35, d, 0.6, -0.6);
+  }
+  drumroll(t0, D) {
+    if (this.playFileAt("drumroll", t0)) return;
+    const c = this.ctx, dest = this.out("sfx", 0.18);
+    const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 180;
+    const pk = c.createBiquadFilter(); pk.type = "peaking"; pk.frequency.value = 4500; pk.gain.value = 3;
+    hp.connect(pk); pk.connect(dest);
+    const start = t0 + 0.12, end = t0 + D - 0.015; let t = start, k = 0;
+    while (t < end) {
+      const u = (t - t0) / D;
+      const vel = (0.14 + 0.6 * Math.pow(u, 1.7)) * (k % 2 ? 0.82 : 1) * rand(0.9, 1.05);
+      this.play(this.snare, t, hp, vel, rand(0.94, 1.06));
+      t += 1 / (11 + 19 * Math.pow(u, 1.2)); k++;
+    }
+    // timpani rumble underneath, building to the reveal
+    const n = c.createBufferSource(); n.buffer = this.noise; n.loop = true;
+    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 140;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.6, t0 + D - 0.02); g.gain.linearRampToValueAtTime(0, t0 + D + 0.02);
+    n.connect(lp); lp.connect(g); g.connect(this.out("sfx", 0, 1)); n.start(t0); n.stop(t0 + D + 0.05);
+    // rising tension tone
+    const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(70, t0); o.frequency.exponentialRampToValueAtTime(140, t0 + D);
+    const ol = c.createBiquadFilter(); ol.type = "lowpass"; ol.frequency.value = 500;
+    const og = c.createGain(); og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.09, t0 + D - 0.02); og.gain.linearRampToValueAtTime(0, t0 + D + 0.02);
+    o.connect(ol); ol.connect(og); og.connect(this.out("sfx", 0.2)); o.start(t0); o.stop(t0 + D + 0.05);
+  }
+  tick(t, vel = 0.6) {
+    if (this.playFileAt("tick", t)) return;
+    if (!this._tickOut) this._tickOut = this.out("sfx", 0.06);
+    this.play(this.click, t, this._tickOut, 1.8 * vel * rand(0.85, 1), rand(0.92, 1.08));
+  }
+  sparkle(t, dest) {
+    const notes = [84, 88, 91, 96, 100, 103, 108, 112];
+    notes.forEach((m, i) => this.bell(mtof(m), t + i * 0.045, 0.22 - i * 0.015, 1.4, dest));
+  }
+  reveal(t) {
+    if (this.playFileAt("reveal", t)) return;
+    const d = this.out("sfx", 0.25), v = this.out("sfx", 0.6);
+    this.boom(t, 1.0, d);
+    this.play(this.crash, t, d, 0.8);
+    for (const m of [67, 71, 74]) this.brass(mtof(m), t, 0.11, 0.16, d);
+    for (const m of [48, 60, 67, 72, 76, 79]) this.brass(mtof(m), t + 0.17, 1.15, 0.15, d);
+    this.sparkle(t + 0.2, v);
+  }
+  timerStart(t) {
+    if (this.playFileAt("timerStart", t)) return;
+    const d = this.out("sfx", 0.35);
+    this.bell(mtof(81), t, 0.55, 1.2, d);
+    this.bell(mtof(88), t + 0.45, 0.75, 1.8, d);
+    this.bell(mtof(76), t + 0.45, 0.4, 1.6, d);
+    this.sleigh(t + 0.45, 0.45, d);
+  }
+  clockTick(t, i) {
+    if (this.playFileAt("clockTick", t)) return;
+    if (!this._clockOut) this._clockOut = this.out("sfx", 0.08);
+    this.play(this.wood[i % 2], t, this._clockOut, 1.7);
+  }
+  buzzer(t) {
+    if (this.playFileAt("buzzer", t)) return;
+    const c = this.ctx, d = this.out("sfx", 0.12);
+    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600;
+    const ws = c.createWaveShaper(); const curve = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(x * 2.2); } ws.curve = curve;
+    const g = c.createGain(); const dur = 1.05;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.42, t + 0.012); g.gain.setValueAtTime(0.42, t + dur - 0.08); g.gain.linearRampToValueAtTime(0, t + dur);
+    ws.connect(lp); lp.connect(g); g.connect(d);
+    for (const [type, f] of [["sawtooth", 146.8], ["square", 150.5], ["sawtooth", 220.5]]) {
+      const o = c.createOscillator(); o.type = type; o.frequency.value = f;
+      const og = c.createGain(); og.gain.value = 0.35; o.connect(og); og.connect(ws); o.start(t); o.stop(t + dur + 0.02);
+    }
+    this.boom(t, 0.6, d);
+  }
+  respin(t) {
+    if (this.playFileAt("respin", t)) return;
+    const c = this.ctx, d = this.out("sfx", 0.2);
+    // tape-rewind warble sweeping down
+    const o = c.createOscillator(); o.type = "sawtooth";
+    o.frequency.setValueAtTime(1700, t); o.frequency.exponentialRampToValueAtTime(220, t + 0.3);
+    const lfo = c.createOscillator(); lfo.frequency.value = 32; const lg = c.createGain(); lg.gain.value = 180; lfo.connect(lg); lg.connect(o.frequency);
+    const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1400; bp.Q.value = 0.8;
+    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.28, t + 0.03); g.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+    o.connect(bp); bp.connect(g); g.connect(d); o.start(t); o.stop(t + 0.32); lfo.start(t); lfo.stop(t + 0.32);
+    // rising "woop"
+    const w = c.createOscillator(); w.type = "triangle";
+    w.frequency.setValueAtTime(230, t + 0.28); w.frequency.exponentialRampToValueAtTime(1150, t + 0.47);
+    const wg = c.createGain(); wg.gain.setValueAtTime(0, t + 0.28); wg.gain.linearRampToValueAtTime(0.6, t + 0.31); wg.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+    w.connect(wg); wg.connect(d); w.start(t + 0.28); w.stop(t + 0.55);
+    this.noiseSweep(t, 0.32, 4000, 1500, 400, 0.35, d, 0.7, -0.7);
+  }
+  endScreen(t) {
+    if (this.playFileAt("endScreen", t)) return;
+    const d = this.out("sfx", 0.28), v = this.out("sfx", 0.6);
+    const B = (m, at, dur, vel = 0.17) => this.brass(mtof(m), t + at, dur, vel, d);
+    // "da-da-da DAAA … da-da-da DAAAAA"
+    B(67, 0, 0.11); B(67, 0.15, 0.11); B(67, 0.30, 0.11);
+    B(72, 0.45, 0.42); B(64, 0.45, 0.42, 0.12); B(60, 0.45, 0.42, 0.12);
+    B(69, 0.95, 0.11); B(71, 1.1, 0.11); B(74, 1.25, 0.11);
+    for (const m of [48, 60, 67, 72, 76, 79]) B(m, 1.45, 1.9, 0.15);
+    this.boom(t + 0.45, 0.8, d); this.boom(t + 1.45, 1.0, d);
+    this.play(this.crash, t + 1.45, d, 0.8);
+    for (let k = 0, tt = t + 0.95; tt < t + 1.44; k++) { this.play(this.snare, tt, d, 0.25 + k * 0.03); tt += 1 / 24; }
+    for (let k = 0; k < 10; k++) this.sleigh(t + 1.45 + k * 0.26, k % 2 ? 0.3 : 0.5, d);
+    this.sparkle(t + 1.6, v);
+    this.play(this.applause, t + 0.6, this.out("sfx", 0.15), 0.75);
+  }
+  reset(t) {
+    if (this.playFileAt("reset", t)) return;
+    const d = this.out("sfx", 0.35);
+    [0, 0.12, 0.24].forEach(x => this.sleigh(t + x, 0.5, d));
+    [84, 88, 91, 96].forEach((m, i) => this.bell(mtof(m), t + 0.05 + i * 0.12, 0.35, 1.3, d));
+  }
+
+  /* ============================ MUSIC ============================ */
+  // Original composition: a gentle music-box carol over soft strings,
+  // pizzicato bass and light sleigh bells. 16 bars, 92 bpm, loops.
+  buildMusic() {
+    this.BPM = 92; this.LOOP_BEATS = 64;
+    const chords = { F: [53, 57, 60, 41], Dm: [50, 53, 57, 38], Bb: [50, 53, 58, 46], C: [48, 52, 55, 48], Am: [45, 48, 52, 45] };
+    const bars = ["F", "Dm", "Bb", "C", "F", "Am", "BbC", "F", "F", "Dm", "Bb", "C", "F", "Am", "BbC", "F"];
+    const mel = [
+      [0,69,1],[1,72,1],[2,77,2], [4,76,1],[5,74,1],[6,69,2], [8,70,1],[9,74,1],[10,77,1],[11,74,1], [12,72,1.5],[13.5,74,.5],[14,76,2],
+      [16,77,1],[17,76,.5],[17.5,74,.5],[18,72,2], [20,69,1],[21,72,1],[22,76,2], [24,74,1],[25,70,1],[26,76,1],[27,79,1], [28,77,3],
+      [32,72,1],[33,69,1],[34,72,1],[35,77,1], [36,79,1],[37,77,1],[38,74,2], [40,74,1],[41,77,1],[42,82,1],[43,81,1], [44,79,2],[46,76,1],[47,72,1],
+      [48,81,1],[49,79,.5],[49.5,77,.5],[50,77,2], [52,76,1],[53,72,1],[54,69,2], [56,70,1],[57,74,1],[58,79,1],[59,76,1], [60,77,3],
+    ];
+    const ev = [];
+    for (const [b, m, dur] of mel) ev.push({ beat: b, type: "mel", m, dur });
+    bars.forEach((name, i) => {
+      const segs = name === "BbC" ? [["Bb", 0, 2], ["C", 2, 2]] : [[name, 0, 4]];
+      for (const [cn, off, len] of segs) {
+        const ch = chords[cn], b0 = i * 4 + off;
+        ev.push({ beat: b0, type: "pad", notes: ch.slice(0, 3), dur: len });
+        ev.push({ beat: b0, type: "bass", m: ch[3] });
+        if (len === 4) ev.push({ beat: b0 + 2, type: "bass", m: ch[3] + 7 });
+      }
+      for (let e = 0; e < 8; e++) ev.push({ beat: i * 4 + e * 0.5, type: "sleigh", vel: e % 2 ? 0.07 : (e % 4 === 2 ? 0.16 : 0.11) });
+    });
+    ev.sort((a, b) => a.beat - b.beat);
+    this.musicEvents = ev;
+  }
+  playMusicEvent(e, t, dest, verbDest) {
+    const spb = 60 / this.BPM;
+    if (e.type === "mel") { this.bell(mtof(e.m + 12), t, 0.2, 2.2, dest); this.bell(mtof(e.m + 12), t, 0.06, 1.2, verbDest); }
+    else if (e.type === "pad") this.pad(e.notes.map(mtof), t, e.dur * spb, 0.035, dest);
+    else if (e.type === "bass") this.pluck(mtof(e.m), t, 0.32, dest);
+    else if (e.type === "sleigh") this.sleigh(t, e.vel, dest);
+  }
+  schedMusic() {
+    if (!this.musicOn) return;
+    const spb = 60 / this.BPM, ahead = this.ctx.currentTime + 0.4;
+    for (;;) {
+      const e = this.musicEvents[this.mIdx];
+      const tm = this.mStart + (this.mLoop * this.LOOP_BEATS + e.beat) * spb;
+      if (tm > ahead) break;
+      if (tm >= this.ctx.currentTime - 0.02) this.playMusicEvent(e, tm, this.musicBus, this.musicVerb);
+      if (++this.mIdx >= this.musicEvents.length) { this.mIdx = 0; this.mLoop++; }
+    }
+  }
+  musicIn(seconds = 2.5) {
+    clearTimeout(this.musicStopTO);
+    if (this.files.music) {
+      if (!this.musicEl) { this.musicEl = this.files.music; this.musicEl.loop = true; this.musicElFade = 0; }
+      this.musicEl.play().catch(() => {}); this.fadeEl(1, seconds); return;
+    }
+    if (!this.musicOn) {
+      this.musicOn = true; this.mStart = this.ctx.currentTime + 0.15; this.mIdx = 0; this.mLoop = 0;
+      this.musicTimer = setInterval(() => this.schedMusic(), 50); this.schedMusic();
+    }
+    const g = this.musicFade.gain, now = this.ctx.currentTime;
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(1, now + seconds);
+  }
+  musicOut(seconds = 0.8) {
+    if (this.files.music) { if (this.musicEl) this.fadeEl(0, seconds, true); return; }
+    const g = this.musicFade.gain, now = this.ctx.currentTime;
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + seconds);
+    clearTimeout(this.musicStopTO);
+    this.musicStopTO = setTimeout(() => { this.musicOn = false; clearInterval(this.musicTimer); }, seconds * 1000 + 600);
+  }
+  fadeEl(target, seconds, pauseAtEnd) {
+    cancelAnimationFrame(this._fadeRaf);
+    const from = this.musicElFade, t0 = performance.now();
+    const step = () => {
+      const k = Math.min(1, (performance.now() - t0) / (seconds * 1000));
+      this.musicElFade = from + (target - from) * k; this.applyMaster();
+      if (k < 1) this._fadeRaf = requestAnimationFrame(step); else if (pauseAtEnd && target === 0) this.musicEl.pause();
+    };
+    step();
+  }
+  // Used only by the WAV exporter: schedule one full music loop at time t0
+  renderMusicLoop(t0) {
+    this.musicFade.gain.value = 1;
+    const spb = 60 / this.BPM;
+    for (const e of this.musicEvents) this.playMusicEvent(e, t0 + e.beat * spb, this.musicBus, this.musicVerb);
+  }
+}
+
+/* =====================================================================
+   APP
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const CH = CONFIG.challenges.map((c, i) => ({ ...c, id: i + 1 }));
+const TOTAL = CH.length;
+const byId = id => CH.find(c => c.id === id);
+const SPIN_S = Math.min(5, Math.max(3, CONFIG.spinSeconds || 4.4));
+const STORE_KEY = "xmasSpinner:" + CONFIG.clientName + ":" + CH.map(c => c.title).join("|").length + ":" + TOTAL;
+
+const S = {
+  screen: "unlock", used: [], currentId: null, lastId: null,
+  spin: null, timer: null, busy: false, confirmOpen: false,
+  volume: CONFIG.masterVolume, muted: false,
+};
+let audio = null;
+
+/* ---------- persistence (wrapped in try/catch: storage may be blocked) ---------- */
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ used: S.used, lastId: S.lastId, volume: S.volume, muted: S.muted })); } catch (e) {}
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (d) {
+      S.used = (d.used || []).filter(id => byId(id));
+      S.lastId = byId(d.lastId) && S.used.includes(d.lastId) ? d.lastId : null;
+      if (typeof d.volume === "number") S.volume = d.volume;
+      S.muted = !!d.muted;
+    }
+  } catch (e) {}
+}
+const remaining = () => CH.filter(c => !S.used.includes(c.id)).map(c => c.id);
+
+/* ---------- setup: branding & static text ---------- */
+function applyBranding() {
+  const r = document.documentElement.style, C = CONFIG.colors;
+  const map = { red: "--red", redDark: "--red-dark", green: "--green", greenDark: "--green-dark", gold: "--gold", goldDeep: "--gold-deep", cream: "--cream", ink: "--ink", alert: "--alert" };
+  for (const [k, v] of Object.entries(map)) if (C[k]) r.setProperty(v, C[k]);
+
+  document.querySelectorAll('[data-logo="client"]').forEach(el => {
+    const img = new Image(); img.src = CONFIG.clientLogo; img.alt = CONFIG.clientName; img.className = "client-logo";
+    if (CONFIG.clientLogoBadge) { const b = document.createElement("div"); b.className = "logo-badge"; b.appendChild(img); el.appendChild(b); }
+    else { img.classList.add("logo-round"); el.appendChild(img); }
+  });
+  const creatorImg = document.querySelector("#creator img");
+  creatorImg.src = CONFIG.creatorLogo; document.querySelector("#creator .cap").textContent = CONFIG.creatorText.replace(/\s*Morus AI$/i, "") || CONFIG.creatorText;
+  if (!/Morus AI$/i.test(CONFIG.creatorText)) creatorImg.style.display = "none";
+  document.querySelector("#endCreator img").src = CONFIG.creatorLogo;
+  document.querySelector("#endCreator .cap").textContent = CONFIG.creatorText;
+
+  const titleHTML = esc(CONFIG.screenTitle).replace(/^(.*?)(\s[–-]\s)/, '<span class="accent">$1</span>$2');
+  $("headerTitle").innerHTML = titleHTML; $("startTitle").innerHTML = titleHTML; $("unlockTitle").innerHTML = titleHTML;
+  $("startEvent").textContent = CONFIG.eventName;
+  $("endTitle").textContent = CONFIG.endTitle; $("endMsg").textContent = CONFIG.endMessage;
+  document.title = CONFIG.clientName + " – Christmas Challenge Spinner";
+
+  $("hints").innerHTML = [
+    ["SPACE / →", "Spin"], ["T", "Timer"], ["R", "Re-spin"], ["←", "Back"], ["M", "Mute"], ["↑ ↓", "Volume"], ["F", "Fullscreen"], ["Shift+0", "Reset"],
+  ].map(([k, l]) => `<kbd>${k}</kbd> ${l}`).join('<span class="sep">·</span>');
+  $("volBar").innerHTML = "<i></i>".repeat(10);
+  $("trackerIcons").innerHTML = CH.map(c => `<div class="chip" data-id="${c.id}" title="${esc(c.title)}"><span>${c.icon}</span></div>`).join("");
+
+  // marquee bulbs around the reel frame
+  const W = 1500, H = 680, outer = $("reelOuter"), inset = 20;
+  const pts = []; const nx = 18, ny = 8;
+  for (let i = 0; i <= nx; i++) { pts.push([inset + i * (W - 2 * inset) / nx, inset, i]); pts.push([inset + i * (W - 2 * inset) / nx, H - inset, i]); }
+  for (let j = 1; j < ny; j++) { pts.push([inset, inset + j * (H - 2 * inset) / ny, j]); pts.push([W - inset, inset + j * (H - 2 * inset) / ny, j]); }
+  pts.forEach(([x, y, n]) => { const b = document.createElement("div"); b.className = "bulb " + (n % 2 ? "a" : "b"); b.style.left = (x - 6) + "px"; b.style.top = (y - 6) + "px"; outer.appendChild(b); });
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
+
+/* ---------- stage scaling ---------- */
+function fitStage() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $("stage").style.transform = `translate(-50%, -50%) scale(${s})`;
+  const cv = $("snow"), dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+}
+function fitText(el, max, min) {
+  let s = max; el.style.fontSize = s + "px";
+  while (s > min && (el.scrollWidth > el.clientWidth + 1)) { s -= 2; el.style.fontSize = s + "px"; }
+}
+
+/* ---------- screens ---------- */
+function setScreen(name) {
+  S.screen = name;
+  document.body.className = document.body.className.replace(/\bscreen-\w+/g, "").trim() + " screen-" + name;
+  for (const sec of document.querySelectorAll(".screen")) sec.classList.toggle("active", sec.id === name);
+  renderTracker();
+}
+function renderTracker() {
+  const left = remaining().length;
+  for (const chip of document.querySelectorAll(".chip")) {
+    const id = +chip.dataset.id;
+    chip.classList.toggle("used", S.used.includes(id));
+    chip.classList.toggle("current", S.screen === "reveal" && id === S.currentId);
+  }
+  $("trackerText").innerHTML = left === 0 ? "All challenges complete!" : `<b>${left}</b> of ${TOTAL} challenges left`;
+  $("startPrompt").innerHTML = left === 0 ? "Press <kbd>SPACE</kbd> for the finale" : "Press <kbd>SPACE</kbd> to spin";
+}
+
+function goStart() {
+  stopTimer(); setScreen("start"); audio && audio.musicIn(2.5);
+}
+function goEnd(fx) {
+  stopTimer(); setScreen("end");
+  if (fx && audio) {
+    audio.musicOut(0.5);
+    audio.endScreen(audio.ctx.currentTime + 0.05);
+    setTimeout(() => { if (S.screen === "end") audio.musicIn(4); }, 6500);
+    confettiCannons(); [1600, 3200, 5200].forEach(ms => setTimeout(() => { if (S.screen === "end") confettiCannons(0.7); }, ms));
+    setTimeout(() => sparkles(960, 330, 40, 500), 300);
+  } else if (audio) audio.musicIn(3);
+}
+
+/* ---------- spin ---------- */
+const ITEM_H = 200;
+const EASE = (() => {
+  const n = 2400, a = 0.09, p = 1.7, arr = new Float64Array(n + 1); let acc = 0;
+  for (let i = 1; i <= n; i++) { const u = i / n; acc += u < a ? Math.sin((u / a) * Math.PI / 2) : Math.pow((1 - u) / (1 - a), p); arr[i] = acc; }
+  for (let i = 0; i <= n; i++) arr[i] /= acc; return arr;
+})();
+function ease(u) {
+  if (u <= 0) return 0; if (u >= 1) return 1;
+  const x = u * (EASE.length - 1), i = Math.floor(x); return EASE[i] + (EASE[i + 1] - EASE[i]) * (x - i);
+}
+function easeInv(y) { // u where ease(u) = y
+  let lo = 0, hi = EASE.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (EASE[mid] < y) lo = mid + 1; else hi = mid; }
+  const i = Math.max(1, lo), y0 = EASE[i - 1], y1 = EASE[i];
+  return (i - 1 + (y1 > y0 ? (y - y0) / (y1 - y0) : 0)) / (EASE.length - 1);
+}
+
+function spin(excludeId) {
+  const pool = remaining();
+  if (!pool.length) { goEnd(true); return; }
+  let cands = pool.filter(id => id !== excludeId); if (!cands.length) cands = pool;
+  const target = cands[Math.floor(Math.random() * cands.length)];
+
+  // build the reel strip: shuffled cycles of the remaining pool, target lands at index 1+N
+  const N = 26 + Math.floor(Math.random() * Math.max(1, Math.min(pool.length, 6)));
+  const strip = []; let cycle = [];
+  while (strip.length < N + 3) {
+    if (!cycle.length) cycle = pool.slice().sort(() => Math.random() - 0.5);
+    let id = cycle.pop();
+    if (pool.length > 1 && strip.length && strip[strip.length - 1] === id) { cycle.unshift(id); id = cycle.pop(); }
+    strip.push(id);
+  }
+  strip[1 + N] = target;
+  if (pool.length > 1) for (const j of [N, N + 2]) if (strip[j] === target) strip[j] = pool.find(id => id !== target && id !== strip[j === N ? N - 1 : N + 2]) || pool.find(id => id !== target);
+  $("reelStrip").innerHTML = strip.map(id => { const c = byId(id); return `<div class="reel-item"><span class="num">#${c.id}</span><span class="ico">${c.icon}</span><span class="ttl">${esc(c.title)}</span></div>`; }).join("");
+  for (const t of document.querySelectorAll(".reel-item .ttl")) fitText(t, 86, 56);
+
+  stopTimer(); setScreen("spin"); document.body.classList.add("spinning");
+  $("reelStrip").style.transform = `translateY(0px)`;
+  S.busy = true;
+
+  // ---- audio/visual sync: everything is scheduled on the audio clock ----
+  const ctx = audio.ctx, lead = 0.08;
+  const tA = ctx.currentTime + lead;
+  const lat = (ctx.outputLatency || ctx.baseLatency || 0);
+  S.spin = { start: performance.now() + (lead + lat) * 1000, D: SPIN_S, N, target, lastPos: 0 };
+  audio.musicOut(0.6);
+  audio.whoosh(tA);
+  audio.drumroll(tA, SPIN_S);
+  for (let k = 1; k <= N; k++) {                 // one click each time an item passes the pointer
+    const u = easeInv((k - 0.5) / N);
+    audio.tick(tA + u * SPIN_S, 0.45 + 0.35 * Math.min(1, u * 1.4));
+  }
+  audio.reveal(tA + SPIN_S);                     // lands exactly when the reel stops
+}
+function updateSpin(now) {
+  const sp = S.spin; if (!sp) return;
+  const u = (now - sp.start) / (sp.D * 1000);
+  const pos = sp.N * ease(Math.max(0, u));
+  $("reelStrip").style.transform = `translateY(${(-pos * ITEM_H).toFixed(2)}px)`;
+  if (u >= 1) finishSpin();
+}
+function finishSpin() {
+  const id = S.spin.target; S.spin = null;
+  document.body.classList.remove("spinning");
+  const rc = $("reelCenter"); rc.classList.remove("flash"); void rc.offsetWidth; rc.classList.add("flash");
+  if (!S.used.includes(id)) S.used.push(id);
+  S.currentId = id; S.lastId = id; save();
+  showReveal(id, true);
+  S.busy = false;
+}
+
+/* ---------- reveal ---------- */
+function showReveal(id, fx) {
+  const c = byId(id); if (!c) return;
+  stopTimer();
+  S.currentId = id;
+  const card = $("card");
+  $("cardRibbon").textContent = "CHALLENGE #" + c.id;
+  $("cardIcon").textContent = c.icon;
+  $("cardTitle").textContent = c.title;
+  $("cardDesc").textContent = c.description;
+  card.classList.toggle("with-timer", !!c.timer);
+  card.classList.remove("pop", "out");
+  setScreen("reveal");
+  // shrink text if a custom challenge is very long (description never below ~4% of screen height)
+  let k = 1;
+  const apply = () => { $("cardTitle").style.fontSize = (88 * k) + "px"; $("cardDesc").style.fontSize = Math.max(44, 54 * k) + "px"; $("cardIcon").style.fontSize = (128 * k) + "px"; };
+  apply();
+  while (card.scrollHeight > card.clientHeight + 2 && k > 0.6) { k -= 0.04; apply(); }
+  fitText($("cardTitle"), parseFloat($("cardTitle").style.fontSize), 56);
+  if (c.timer) resetTimerView(c.timer);
+  if (fx) {
+    void card.offsetWidth; card.classList.add("pop");
+    confettiBurst();
+  } else if (audio) audio.musicOut(0.6);
+}
+
+/* ---------- timer ---------- */
+const RING_C = 2 * Math.PI * 88;
+$("ringProg").style.strokeDasharray = RING_C;
+function resetTimerView(sec) {
+  const p = $("timerPanel"); p.classList.remove("danger", "done");
+  $("timerNum").textContent = sec;
+  $("ringProg").style.strokeDashoffset = 0;
+  $("timerLabel").innerHTML = "Press <kbd>T</kbd> to start";
+}
+function startTimer() {
+  const c = byId(S.currentId);
+  if (S.screen !== "reveal" || !c) return;
+  if (!c.timer) { toast("This challenge has no timer"); return; }
+  stopTimer(); resetTimerView(c.timer);
+  const now = performance.now(), GO = 450;
+  const ticks = []; // accelerating clock ticks in the last 5 seconds
+  for (let r = 5, iv = 1.0; r > 0.12; r -= iv, iv = Math.max(0.13, iv * 0.8)) if (r <= c.timer) ticks.push(r);
+  S.timer = { total: c.timer, start: now + GO, ticks, tickIdx: 0, done: false };
+  $("timerLabel").textContent = "Ready…";
+  audio.timerStart(audio.ctx.currentTime + 0.02);
+  audio.musicOut(0.4);
+}
+function stopTimer() { S.timer = null; $("timerPanel").classList.remove("danger", "done"); }
+function updateTimer(now) {
+  const tm = S.timer; if (!tm || tm.done) return;
+  const elapsed = (now - tm.start) / 1000;
+  if (elapsed < 0) return;
+  if ($("timerLabel").textContent === "Ready…") $("timerLabel").textContent = "GO!";
+  const rem = Math.max(0, tm.total - elapsed);
+  $("timerNum").textContent = Math.ceil(rem - 1e-6);
+  $("ringProg").style.strokeDashoffset = RING_C * (1 - rem / tm.total);
+  if (elapsed > 1.2 && rem > 5) $("timerLabel").textContent = "";
+  if (rem <= 5) $("timerPanel").classList.add("danger");
+  while (tm.tickIdx < tm.ticks.length && rem <= tm.ticks[tm.tickIdx]) { audio.clockTick(audio.ctx.currentTime, tm.tickIdx); tm.tickIdx++; }
+  if (rem <= 0) {
+    tm.done = true;
+    $("timerNum").textContent = "0";
+    const p = $("timerPanel"); p.classList.remove("danger"); p.classList.add("done");
+    $("ringProg").style.strokeDashoffset = RING_C;
+    $("timerLabel").textContent = "TIME'S UP!";
+    audio.buzzer(audio.ctx.currentTime + 0.01);
+  }
+}
+
+/* ---------- re-spin & reset ---------- */
+function respin() {
+  if (S.screen !== "reveal" || S.busy) return;
+  const id = S.currentId;
+  S.used = S.used.filter(x => x !== id);
+  S.lastId = S.used.length ? S.used[S.used.length - 1] : null; S.currentId = null; save();
+  stopTimer(); S.busy = true;
+  audio.respin(audio.ctx.currentTime + 0.02);
+  $("card").classList.remove("pop"); $("card").classList.add("out");
+  renderTracker();
+  setTimeout(() => { S.busy = false; spin(id); }, 520);
+}
+let confirmTO = null;
+function askReset() {
+  if (S.busy) return;
+  S.confirmOpen = true; $("confirmText").textContent = `All ${TOTAL} challenges will go back into the pool.`;
+  $("confirm").classList.add("show");
+  clearTimeout(confirmTO); confirmTO = setTimeout(closeConfirm, 10000);
+}
+function closeConfirm() { S.confirmOpen = false; $("confirm").classList.remove("show"); clearTimeout(confirmTO); }
+function doReset() {
+  closeConfirm();
+  S.used = []; S.currentId = null; S.lastId = null; save();
+  audio.reset(audio.ctx.currentTime + 0.02);
+  toast("Game reset – all challenges are back in the pool");
+  goStart();
+}
+
+/* ---------- overlays ---------- */
+let toastTO;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTO); toastTO = setTimeout(() => t.classList.remove("show"), 2200); }
+let volTO;
+function showVolume() {
+  const pct = Math.round(S.volume * 100), on = S.muted ? 0 : Math.round(S.volume * 10);
+  $("volPct").textContent = S.muted ? "Muted" : pct + "%";
+  $("volIcon").textContent = S.muted || S.volume === 0 ? "🔇" : "🔊";
+  [...$("volBar").children].forEach((b, i) => b.classList.toggle("on", i < on));
+  $("volume").classList.add("show"); clearTimeout(volTO); volTO = setTimeout(() => $("volume").classList.remove("show"), 1500);
+}
+function updateSpeaker() { $("speaker").classList.toggle("muted", S.muted || S.volume === 0); }
+
+let hintTO, cursorTO;
+function activity() {
+  $("hints").classList.add("show"); clearTimeout(hintTO); hintTO = setTimeout(() => $("hints").classList.remove("show"), 4000);
+}
+document.addEventListener("mousemove", () => {
+  document.body.classList.remove("cursor-hidden"); clearTimeout(cursorTO);
+  cursorTO = setTimeout(() => document.body.classList.add("cursor-hidden"), 2000);
+  activity();
+});
+
+/* ---------- audio unlock ---------- */
+function unlock() {
+  if (audio) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx({ latencyHint: "interactive" });
+    audio = new AudioEngine(ctx, CONFIG);
+    ctx.resume();
+    audio.setVolume(S.volume); audio.setMuted(S.muted);
+    // short shimmer confirms to the host that sound is working
+    audio.sparkle(ctx.currentTime + 0.1, audio.out("sfx", 0.5));
+  } catch (e) { console.error(e); }
+  updateSpeaker();
+  if (remaining().length === 0 && S.used.length) goEnd(false); else goStart();
+  activity();
+}
+document.addEventListener("click", () => { if (S.screen === "unlock") unlock(); });
+
+/* ---------- keyboard / presentation clicker ---------- */
+document.addEventListener("keydown", e => {
+  const k = e.key;
+  if ([" ", "ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(k)) e.preventDefault();
+  if (S.screen === "unlock") { if (!["Shift", "Control", "Alt", "Meta"].includes(k)) { e.preventDefault(); unlock(); } return; }
+  activity();
+  const isReset = (e.code === "Digit0" || k === ")") && e.shiftKey;
+
+  if (S.confirmOpen) {
+    if (e.repeat || ["Shift", "Control", "Alt", "Meta"].includes(k)) return;
+    e.preventDefault();
+    if (isReset || k === "Enter" || k === "y" || k === "Y") doReset(); else closeConfirm();
+    return;
+  }
+  if (isReset) { if (!e.repeat) askReset(); return; }
+
+  // volume keys may auto-repeat
+  if (k === "ArrowUp" || k === "ArrowDown") {
+    const step = k === "ArrowUp" ? 0.1 : -0.1;
+    S.volume = Math.round(Math.max(0, Math.min(1, S.volume + step)) * 10) / 10;
+    if (S.muted && step > 0) S.muted = false;
+    audio && (audio.setVolume(S.volume), audio.setMuted(S.muted));
+    updateSpeaker(); showVolume(); save(); return;
+  }
+  if (e.repeat) return;
+
+  switch (k) {
+    case "m": case "M":
+      S.muted = !S.muted; audio && audio.setMuted(S.muted); updateSpeaker(); showVolume(); save(); return;
+    case "f": case "F":
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen().catch(() => {});
+      return;
+  }
+  if (S.busy) return;   // ignore navigation while the reel is spinning
+
+  switch (k) {
+    case " ": case "ArrowRight": case "PageDown": case "Enter":
+      if (S.screen === "start") remaining().length ? spin() : goEnd(true);
+      else if (S.screen === "reveal") remaining().length ? goStart() : goEnd(true);
+      break;
+    case "ArrowLeft": case "PageUp": case "Backspace":
+      if (S.screen === "reveal") goStart();
+      else if (S.screen === "start" && S.lastId) showReveal(S.lastId, false);
+      else if (S.screen === "end") S.lastId ? showReveal(S.lastId, false) : goStart();
+      break;
+    case "t": case "T":
+      if (S.screen === "reveal") startTimer(); else toast("Spin first – the timer runs on the challenge screen");
+      break;
+    case "r": case "R":
+      if (S.screen === "reveal") respin();
+      break;
+  }
+});
+
+/* =====================================================================
+   VISUAL FX — falling snow (whole window) + confetti & sparkles (stage)
+   ===================================================================== */
+const snowCv = $("snow"), snowCtx = snowCv.getContext("2d");
+const flakes = Array.from({ length: 150 }, () => newFlake(true));
+function newFlake(anywhere) {
+  return { x: Math.random(), y: anywhere ? Math.random() : -0.02, r: rand(1, 3.6), vy: rand(0.018, 0.055), sw: rand(0.2, 1.2), ph: rand(0, 6.28), a: rand(0.35, 0.9) };
+}
+function drawSnow(dt, now) {
+  const W = snowCv.width, H = snowCv.height, sc = H / 1080;
+  snowCtx.clearRect(0, 0, W, H);
+  snowCtx.fillStyle = "#fff";
+  for (const f of flakes) {
+    f.y += f.vy * dt * (0.6 + f.r / 4); f.x += Math.sin(now / 1000 * f.sw + f.ph) * 0.00012 * dt * 60;
+    if (f.y > 1.02) Object.assign(f, newFlake(false));
+    snowCtx.globalAlpha = f.a; snowCtx.beginPath(); snowCtx.arc(f.x * W, f.y * H, f.r * sc * 1.4, 0, 6.283); snowCtx.fill();
+  }
+  snowCtx.globalAlpha = 1;
+}
+
+const fxCv = $("fx"), fx = fxCv.getContext("2d");
+let parts = [], fxDirty = false;
+const CONF_COLORS = () => [CONFIG.colors.gold, CONFIG.colors.red, "#ffffff", "#1fae6b", CONFIG.colors.gold, "#e0283a"];
+function addPiece(x, y, vx, vy) {
+  const cols = CONF_COLORS();
+  parts.push({ kind: "c", x, y, vx, vy, rot: rand(0, 6.28), vr: rand(-12, 12), w: rand(12, 22), h: rand(7, 12), tilt: rand(0, 6.28), vt: rand(4, 10), color: cols[Math.floor(Math.random() * cols.length)], round: Math.random() < 0.25, life: 7 });
+}
+function confettiCannons(scale = 1) {
+  const n = Math.round(130 * scale);
+  for (let i = 0; i < n; i++) {
+    const a = rand(-78, -48) * Math.PI / 180, s = rand(1300, 2300);
+    addPiece(40, 1080, Math.cos(a) * s, Math.sin(a) * s);
+    addPiece(1880, 1080, -Math.cos(a) * s, Math.sin(a) * s);
+  }
+}
+function confettiBurst() {
+  confettiCannons();
+  for (let i = 0; i < 60; i++) { const a = rand(0, 6.28), s = rand(250, 1100); addPiece(960, 420, Math.cos(a) * s, Math.sin(a) * s - 400); }
+  sparkles(960, 520, 34, 640);
+}
+function sparkles(cx, cy, n, spread) {
+  for (let i = 0; i < n; i++) parts.push({ kind: "s", x: cx + rand(-spread, spread), y: cy + rand(-spread * 0.55, spread * 0.55), size: rand(14, 34), delay: rand(0, 0.9), life: rand(0.6, 1.2), age: 0 });
+}
+function drawStar(x, y, r, a) {
+  fx.globalAlpha = a; fx.beginPath();
+  for (let i = 0; i < 8; i++) { const ang = i * Math.PI / 4, rr = i % 2 ? r * 0.22 : r; fx.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr); }
+  fx.closePath(); fx.fill();
+}
+function drawFx(dt) {
+  if (!parts.length) { if (fxDirty) { fx.clearRect(0, 0, 1920, 1080); fxDirty = false; } return; }
+  fxDirty = true;
+  fx.clearRect(0, 0, 1920, 1080);
+  const drag = Math.pow(0.986, dt * 60);
+  const next = [];
+  for (const p of parts) {
+    if (p.kind === "c") {
+      p.vx *= drag; p.vy = p.vy * drag + 1500 * dt; if (p.vy > 420) p.vy = 420;   // terminal velocity → gentle flutter
+      p.x += p.vx * dt + Math.sin(p.tilt) * 30 * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.tilt += p.vt * dt; p.life -= dt;
+      if (p.y < 1140 && p.life > 0) {
+        next.push(p);
+        fx.save(); fx.translate(p.x, p.y); fx.rotate(p.rot); fx.scale(1, Math.cos(p.tilt)); fx.fillStyle = p.color;
+        if (p.round) { fx.beginPath(); fx.arc(0, 0, p.h * 0.6, 0, 6.283); fx.fill(); } else fx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        fx.restore();
+      }
+    } else {
+      if (p.delay > 0) { p.delay -= dt; next.push(p); continue; }
+      p.age += dt; if (p.age >= p.life) continue; next.push(p);
+      const k = p.age / p.life, a = Math.sin(k * Math.PI);
+      fx.fillStyle = "#fff6cf"; drawStar(p.x, p.y, p.size * (0.4 + a), a);
+      fx.fillStyle = CONFIG.colors.gold; drawStar(p.x, p.y, p.size * (0.4 + a) * 0.5, a);
+    }
+  }
+  fx.globalAlpha = 1;
+  parts = next;
+}
+
+/* ---------- main loop ---------- */
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  drawSnow(dt, now);
+  updateSpin(now);
+  updateTimer(now);
+  drawFx(dt);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- boot ---------- */
+load();
+applyBranding();
+fitStage();
+addEventListener("resize", fitStage);
+document.addEventListener("fullscreenchange", fitStage);
+updateSpeaker();
+renderTracker();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => fitText($("headerTitle"), 54, 34));
+requestAnimationFrame(frame);
+
+/* ---------- WAV export helper (used to produce assets/sounds/*.wav) ---------- */
+window.__renderSound = async function (name, seconds) {
+  const sr = 44100, off = new OfflineAudioContext(2, Math.ceil(sr * seconds), sr);
+  const eng = new AudioEngine(off, { ...CONFIG, soundFiles: {}, masterVolume: 1 });
+  eng.master.gain.value = 1;
+  const t = 0.02;
+  if (name === "music") eng.renderMusicLoop(t);
+  else if (name === "drumroll") eng.drumroll(t, SPIN_S);
+  else if (name === "tick") eng.tick(t, 0.8);
+  else if (name === "clockTick") eng.clockTick(t, 0);
+  else eng[name](t);
+  const buf = await off.startRendering();
+  return [Array.from(buf.getChannelData(0)), Array.from(buf.getChannelData(1))];
+};
+</script>
+</body>
+</html>

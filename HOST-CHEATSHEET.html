@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Host Cheat Sheet – Christmas Challenge Spinner</title>
+<style>
+@font-face { font-family: "Playfair Display"; font-weight: 900; src: url(assets/fonts/playfair-display-latin-900-normal.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 600; src: url(assets/fonts/montserrat-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 800; src: url(assets/fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+@page { size: auto; margin: 10mm; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Montserrat, Arial, sans-serif; font-weight: 600; color: #1c1a17; background: #fff; max-width: 190mm; margin: 0 auto; padding: 0; font-size: 10.5pt; }
+header { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #A3111F; padding-bottom: 8px; }
+header img { height: 62px; }
+h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: 22pt; color: #A3111F; line-height: 1.1; }
+h1 small { display: block; font-family: Montserrat, Arial, sans-serif; font-size: 10pt; color: #555; font-weight: 600; }
+h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: 14pt; color: #0E6B45; margin: 9px 0 4px; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 3px 8px; border-bottom: 1px solid #e5dccb; vertical-align: top; }
+td:first-child { width: 42%; white-space: nowrap; }
+kbd { display: inline-block; font-family: Montserrat, Arial, sans-serif; font-weight: 800; font-size: 10.5pt; background: #FFF9EC; border: 2px solid #B8862B; border-radius: 6px; padding: 1px 7px; margin: 1px 0; }
+ol { padding-left: 20px; } ol li { margin: 2px 0; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.box { border: 2px solid #B8862B; border-radius: 10px; padding: 8px 12px; background: #FFF9EC; margin-top: 10px; }
+.timers { font-size: 10.5pt; }
+footer { margin-top: 12px; font-size: 9pt; color: #777; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/logos/brar-mortgages-logo.png" alt="">
+  <h1>Christmas Challenge Spinner – Host Cheat Sheet<small>Brar Mortgages · Partner Appreciation Christmas Party</small></h1>
+</header>
+
+<h2>Controls</h2>
+<table>
+  <tr><td><kbd>SPACE</kbd> <kbd>→</kbd> <kbd>Page Down</kbd><br><small>(clicker: “next”)</small></td><td><b>Spin</b>. On a challenge screen it goes back to the spin screen; press again to spin.</td></tr>
+  <tr><td><kbd>T</kbd></td><td><b>Start the timer</b> (“ready… GO!” then countdown). Press again to restart it. Only for challenges with a timer.</td></tr>
+  <tr><td><kbd>R</kbd></td><td><b>Re-spin</b>: discards the current challenge, puts it back in the pool and spins again.</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>Page Up</kbd><br><small>(clicker: “back”)</small></td><td><b>Back</b> to the previous screen (e.g. show the last challenge again).</td></tr>
+  <tr><td><kbd>M</kbd></td><td>Mute / unmute all sound (speaker icon, top-right).</td></tr>
+  <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Volume up / down (on-screen indicator).</td></tr>
+  <tr><td><kbd>F</kbd></td><td>Toggle fullscreen. (<kbd>Esc</kbd> also leaves fullscreen.)</td></tr>
+  <tr><td><kbd>Shift</kbd> + <kbd>0</kbd></td><td><b>Full reset</b>: asks for confirmation. Press <kbd>Shift</kbd>+<kbd>0</kbd> again or <kbd>Enter</kbd> to confirm; any other key cancels.</td></tr>
+</table>
+
+<div class="grid">
+  <div>
+    <h2>Before guests arrive</h2>
+    <ol>
+      <li>Connect the laptop to the projector and the <b>PA / speakers</b>.</li>
+      <li>Double-click <b>index.html</b> (open with <b>Chrome</b>).</li>
+      <li>Press any key → you hear a sparkle chime = sound works.</li>
+      <li>Press <kbd>F</kbd> for fullscreen.</li>
+      <li>Do a test spin, then <kbd>Shift</kbd>+<kbd>0</kbd> → <kbd>Enter</kbd> to reset.</li>
+      <li>Set the volume with <kbd>↑</kbd> <kbd>↓</kbd> while music plays.</li>
+      <li>Turn off laptop sleep / screensaver and notifications.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>During the show</h2>
+    <ol>
+      <li><kbd>SPACE</kbd> spins: drumroll, then the challenge.</li>
+      <li>Read the challenge out. Timer challenge? Wait until the guest is ready, then <kbd>T</kbd>.</li>
+      <li>Ring turns red with ticking in the last 5 s; buzzer at 0.</li>
+      <li><kbd>SPACE</kbd> returns to the spin screen for the next guest.</li>
+      <li>After all 12, <kbd>SPACE</kbd> plays the finale screen.</li>
+    </ol>
+    <div class="box timers"><b>Timed challenges:</b> #4 Secret Talent (30 s) · #8 Red Challenge (15 s) · #12 Mortgage Challenge (10 s)</div>
+  </div>
+</div>
+
+<div class="box"><b>Accidentally refreshed or closed the page?</b> No problem: used challenges are remembered. Re-open, press any key, and carry on.</div>
+<footer>Created by Morus AI</footer>
+</body>
+</html>

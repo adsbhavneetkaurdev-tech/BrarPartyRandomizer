@@ -1,0 +1,5 @@
+Bundled fonts (all free for commercial use under the SIL Open Font License 1.1):
+- Playfair Display  (headings)          https://github.com/clauseggers/Playfair
+- Montserrat        (challenge text)    https://github.com/JulietaUla/Montserrat
+- Noto Color Emoji  (challenge icons)   https://github.com/googlefonts/noto-emoji
+Full licence text: https://openfontlicense.org
