@@ -67,18 +67,18 @@ const CONFIG = {
   // ---- Challenges -----------------------------------------------------
   // number = position in this list. timer = seconds (omit for no timer).
   challenges: [
-    { icon: "📰", title: "Breaking News",           description: "Announce live breaking news that Santa has resigned and you are the new Santa." },
-    { icon: "🎬", title: "Movie Dialogue",          description: "Deliver a famous Bollywood dialogue with a completely different emotion." },
-    { icon: "🗽", title: "Human Statue",            description: "Choose two people and arrange them into a funny Christmas statue." },
-    { icon: "🎩", title: "Secret Talent",           description: "Reveal a hidden talent in 30 seconds.", timer: 30 },
-    { icon: "✊", title: "Rock Paper Scissors",     description: "Challenge someone in the audience. The loser does a funny dance." },
-    { icon: "📣", title: "Christmas Advertisement", description: "Pick a random person and create a commercial selling their personality." },
-    { icon: "🔨", title: "Auctioneer",              description: "Sell an ordinary water bottle like it's worth $1 million." },
-    { icon: "🍒", title: "Red Challenge",           description: "Name 7 things that are red without looking around.", timer: 15 },
-    { icon: "💃", title: "Colour Match Dance",      description: "Find someone wearing the same colour as you and perform a dance together." },
-    { icon: "🍿", title: "Guess the Movie",         description: "Name 5 movies using only emojis and let the audience guess." },
-    { icon: "🏛️", title: "Prime Minister",          description: "Promise three ridiculous things if you become the next Prime Minister." },
-    { icon: "🏡", title: "Mortgage Challenge",      description: "Explain what a mortgage is in 10 seconds without using the word “mortgage”.", timer: 10 },
+    { icon: "📰", title: "Breaking News",           description: "Announce live breaking news that Santa has resigned and you are the new Santa.", timer: 60 },
+    { icon: "🎬", title: "Movie Dialogue",          description: "Deliver a famous Bollywood dialogue with a completely different emotion.", timer: 60 },
+    { icon: "🗽", title: "Human Statue",            description: "Choose two people and arrange them into a funny Christmas statue.", timer: 120 },
+    { icon: "🎩", title: "Secret Talent",           description: "Reveal a hidden talent in 1 minute.", timer: 60 },
+    { icon: "✊", title: "Rock Paper Scissors",     description: "Challenge someone in the audience. The loser does a funny dance.", timer: 120 },
+    { icon: "📣", title: "Christmas Advertisement", description: "Pick a random person and create a commercial selling their personality.", timer: 120 },
+    { icon: "🔨", title: "Auctioneer",              description: "Sell an ordinary water bottle like it's worth a $1 million home.", timer: 120 },
+    { icon: "🍒", title: "Red Challenge",           description: "Name 7 things that are red without looking around.", timer: 60 },
+    { icon: "💃", title: "Colour Match Dance",      description: "Find someone wearing the same colour as you and perform a dance together.", timer: 60 },
+    { icon: "🎭", title: "Guess the Movie",         description: "Name 2 movies using only face expressions and let the audience guess." },
+    { icon: "🏛️", title: "Prime Minister",          description: "Promise three ridiculous things if you become the next Prime Minister.", timer: 30 },
+    { icon: "🏡", title: "Mortgage Challenge",      description: "Explain what a mortgage is in 30 seconds without using the word \u201Cmortgage\u201D.", timer: 30 },
   ],
 };
 /* ======================= END OF EVENT CONFIG ======================= */
@@ -794,7 +794,8 @@ const CH = CONFIG.challenges.map((c, i) => ({ ...c, id: i + 1 }));
 const TOTAL = CH.length;
 const byId = id => CH.find(c => c.id === id);
 const SPIN_S = Math.min(5, Math.max(3, CONFIG.spinSeconds || 4.4));
-const STORE_KEY = "xmasSpinner:" + CONFIG.clientName + ":" + CH.map(c => c.title).join("|").length + ":" + TOTAL;
+const STORE_KEY = "xmasSpinner:" + CONFIG.clientName + ":" + hashStr(JSON.stringify(CH.map(c => [c.title, c.description, c.timer || 0])));
+function hashStr(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 
 const S = {
   screen: "unlock", used: [], currentId: null, lastId: null,
@@ -1006,7 +1007,7 @@ const RING_C = 2 * Math.PI * 88;
 $("ringProg").style.strokeDasharray = RING_C;
 function resetTimerView(sec) {
   const p = $("timerPanel"); p.classList.remove("danger", "done");
-  $("timerNum").textContent = sec;
+  showTime(sec);
   $("ringProg").style.strokeDashoffset = 0;
   $("timerLabel").innerHTML = "Press <kbd>T</kbd> to start";
 }
@@ -1023,6 +1024,13 @@ function startTimer() {
   audio.timerStart(audio.ctx.currentTime + 0.02);
   audio.musicOut(0.4);
 }
+// 60 s and above shows as m:ss (MINUTES); the final minute shows big plain seconds
+function showTime(sec) {
+  const n = $("timerNum"), long = sec >= 60;
+  n.textContent = long ? Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") : String(sec);
+  n.style.fontSize = long ? "104px" : (sec >= 100 ? "130px" : "");
+  document.querySelector(".ring .unit").textContent = long ? "MINUTES" : "SECONDS";
+}
 function stopTimer() { S.timer = null; $("timerPanel").classList.remove("danger", "done"); }
 function updateTimer(now) {
   const tm = S.timer; if (!tm || tm.done) return;
@@ -1030,14 +1038,14 @@ function updateTimer(now) {
   if (elapsed < 0) return;
   if ($("timerLabel").textContent === "Ready…") $("timerLabel").textContent = "GO!";
   const rem = Math.max(0, tm.total - elapsed);
-  $("timerNum").textContent = Math.ceil(rem - 1e-6);
+  showTime(Math.ceil(rem - 1e-6));
   $("ringProg").style.strokeDashoffset = RING_C * (1 - rem / tm.total);
   if (elapsed > 1.2 && rem > 5) $("timerLabel").textContent = "";
   if (rem <= 5) $("timerPanel").classList.add("danger");
   while (tm.tickIdx < tm.ticks.length && rem <= tm.ticks[tm.tickIdx]) { audio.clockTick(audio.ctx.currentTime, tm.tickIdx); tm.tickIdx++; }
   if (rem <= 0) {
     tm.done = true;
-    $("timerNum").textContent = "0";
+    showTime(0);
     const p = $("timerPanel"); p.classList.remove("danger"); p.classList.add("done");
     $("ringProg").style.strokeDashoffset = RING_C;
     $("timerLabel").textContent = "TIME'S UP!";

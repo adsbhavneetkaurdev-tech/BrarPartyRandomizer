@@ -36,7 +36,7 @@ Progress is saved automatically. If the page is refreshed or closed by accident,
 - A small controls hint bar appears at the bottom when you press a key or move the mouse, and fades after 4 seconds.
 - The mouse cursor hides after 2 seconds without movement.
 - Keys are ignored during the ~4-second spin, so double-clicks on the clicker can't skip anything.
-- Timed challenges: **#4 Secret Talent (30 s)**, **#8 Red Challenge (15 s)**, **#12 Mortgage Challenge (10 s)**. The timer never starts by itself. Press **T** when the guest is ready. The ring turns red, with accelerating clock ticks, in the last 5 seconds, then the buzzer sounds.
+- Timed challenges: #1 Breaking News (1 min), #2 Movie Dialogue (1 min), #3 Human Statue (2 min), #4 Secret Talent (1 min), #5 Rock Paper Scissors (2 min), #6 Christmas Advertisement (2 min), #7 Auctioneer (2 min), #8 Red Challenge (1 min), #9 Colour Match Dance (1 min), #11 Prime Minister (30 s), #12 Mortgage Challenge (30 s). #10 Guess the Movie has no timer.. The timer never starts by itself. Press **T** when the guest is ready. The ring turns red, with accelerating clock ticks, in the last 5 seconds, then the buzzer sounds.
 
 ---
 
