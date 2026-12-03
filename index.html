@@ -16,7 +16,7 @@ const CONFIG = {
   clientName:  "Brar Mortgages",
   clientTagline: "Dominion Lending Centres Mortgage Force · Edmonton",
   eventName:   "Partner Appreciation Christmas Party",
-  screenTitle: "Brar Mortgages – Christmas Party Randomizer Challenges 🎄",
+  screenTitle: "Christmas Party Challenges 🎄",
   endTitle:    "That's a wrap!",
   endMessage:  "Merry Christmas from Brar Mortgages",
 
@@ -284,7 +284,6 @@ body.screen-end #creator { opacity: 0; }
     <div data-logo="client"></div>
     <h1 id="unlockTitle"></h1>
     <div class="press">Press any key to begin</div>
-    <div class="sub">(this switches on the sound)</div>
   </section>
 
   <section class="screen" id="start">
@@ -1029,7 +1028,7 @@ function showTime(sec) {
   const n = $("timerNum"), long = sec >= 60;
   n.textContent = long ? Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") : String(sec);
   n.style.fontSize = long ? "104px" : (sec >= 100 ? "130px" : "");
-  document.querySelector(".ring .unit").textContent = long ? "MINUTES" : "SECONDS";
+  document.querySelector(".ring .unit").textContent = !long ? "SECONDS" : sec < 120 ? "MINUTE" : "MINUTES";
 }
 function stopTimer() { S.timer = null; $("timerPanel").classList.remove("danger", "done"); }
 function updateTimer(now) {
